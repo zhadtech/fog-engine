@@ -1,0 +1,16 @@
+{
+  "name": "fog-engine",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "check": "node scripts/check.ts",
+    "test": "node --test \"tests/fog/**/*.test.ts\"",
+    "ci": "npm run typecheck && npm run check && npm run check -- --probe && npm test"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}
