@@ -167,7 +167,8 @@ is `src/fog/page/page.ts`; its tests are `tests/fog/page/page.test.ts`.
   bytes inside a literal. An empty mask is a fogged tile and gets no entry. So equal fog gives equal bytes, whatever
   the order the tiles were given in.
 - The caller gives two caps with each call, the most bytes and the most tiles of one page. A page over either cap is
-  never encoded (the caller is told its size) and never decoded.
+  never encoded (the caller is told its size) and never decoded. The count is 16 bits, so a page of more than 65,535
+  tiles is over the cap whatever cap the caller gives.
 - Decoding never throws on the bytes. A page refused whole: a page format, cell zoom, tile zoom or tile format that this
   version does not know, a record shorter than the header, or a page over a cap. The caller keeps such a page on the
   server and does not send over it. A tile refused alone, counted by its reason and never by its address: past the grid

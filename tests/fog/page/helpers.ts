@@ -98,7 +98,7 @@ export function pageBytes(
 }
 
 /**
- * A store in memory that keeps the merge's port as the spec's section 7 states it: a local reveal ORs in and puts the
+ * A store in memory that keeps the merge's port as the spec's section 8 states it: a local reveal ORs in and puts the
  * tile in the outbox with a new rev; a received page ORs every tile in, stores the server's fields and lifts a hold, and
  * a tile the received mask covers leaves the outbox.
  */

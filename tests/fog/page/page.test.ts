@@ -243,6 +243,23 @@ test('the caps are the caller\'s: the same page is a page under one pair of caps
   assert.equal(decodePage(PAGE, bytes, exact).kind, 'page');
 });
 
+test('a page of more than 65,535 tiles is over the cap whatever the caller\'s caps, so its 16-bit count never wraps', () => {
+  // 65,536 full tiles on page 0. With caps far above them, a wrapped count would write a page of 0 tiles whose bytes
+  // still hold every entry: decoded, it would merge nothing, and the tiles acknowledged as sent would be lost.
+  const wide = { maxBytes: 10_000_000, maxTiles: 1_000_000 };
+  const full = blob(fullBytes());
+  const tiles = Array.from({ length: 65_536 }, (_, n) => ({ tile: { x: 16 * (n % 512), y: 16 * Math.floor(n / 512) }, blob: full }));
+  const over = encodePage(0, tiles, wide);
+  // The kind first: a failed deep compare of a 589,829-byte page would build a diff too large to print.
+  assert.equal(over.kind, 'over-cap');
+  assert.deepEqual(over, { kind: 'over-cap', bytes: HEADER + 65_536 * (ENTRY_HEADER + 2), tiles: 65_536 });
+  const most = encodePage(0, tiles.slice(0, 65_535), wide);
+  assert.equal(most.kind, 'page', '65,535 tiles fit the count');
+  if (most.kind !== 'page') return;
+  assert.deepEqual(Array.from(most.bytes.subarray(3, 5)), [0xff, 0xff], 'the count is 65,535, every entry written');
+  assert.equal(most.bytes.length, HEADER + 65_535 * (ENTRY_HEADER + 2));
+});
+
 test('a local tile not on the page, given twice, or unreadable is a bug: encode throws', () => {
   assert.throws(() => encodePage(PAGE, [{ tile: OFF_PAGE, blob: blob(fullBytes()) }], CAPS), RangeError);
   assert.throws(() => encodePage(PAGE, [{ tile: A, blob: blob(fullBytes()) }, { tile: A, blob: blob(fullBytes()) }], CAPS), RangeError);

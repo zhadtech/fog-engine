@@ -53,6 +53,7 @@ export {
   PAGE_COUNT,
   PAGE_FORMAT,
   PAGE_HEADER_BYTES,
+  PAGE_MAX_TILES,
   TILE_ENTRY_HEADER_BYTES,
   assertPage,
   decodePage,

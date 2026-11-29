@@ -1,4 +1,4 @@
-// The merge (spec, section 7): OR's properties on random masks, and the two calls a sync makes with a page, against the
+// The merge (spec, section 8): OR's properties on random masks, and the two calls a sync makes with a page, against the
 // store in memory of helpers.ts: a record received, a page built to send.
 //
 // Every expected value is the spec's, never read back from running this code. Masks are seeded random.

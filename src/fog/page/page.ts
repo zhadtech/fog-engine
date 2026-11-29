@@ -30,6 +30,9 @@ const RUN_MIN = 4;
 /** The bytes of a page's header: format, cell zoom, tile zoom and the tile count. */
 export const PAGE_HEADER_BYTES = HEADER_BYTES;
 
+/** The most tiles a page can hold: its count is 16 bits. A page over it is over the cap, whatever the caller's caps. */
+export const PAGE_MAX_TILES = 0xffff;
+
 /** The caller's bounds on one page: its bytes and its tiles. A page over either is never encoded and never decoded. */
 export type PageCaps = { readonly maxBytes: number; readonly maxTiles: number };
 
@@ -76,7 +79,8 @@ export function encodePage(page: number, tiles: readonly PageTile[], caps: PageC
   const entries = entriesOf(tiles, 'page ' + page);
 
   const size = entries.reduce((sum, entry) => sum + ENTRY_HEADER_BYTES + entry.payload.length, HEADER_BYTES);
-  if (size > caps.maxBytes || entries.length > caps.maxTiles) {
+  // A count past 16 bits would wrap: the page would say it holds fewer tiles than it does, and a reader would drop the rest.
+  if (size > caps.maxBytes || entries.length > Math.min(caps.maxTiles, PAGE_MAX_TILES)) {
     return { kind: 'over-cap', bytes: size, tiles: entries.length };
   }
   const bytes = new Uint8Array(size);
