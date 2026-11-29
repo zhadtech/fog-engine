@@ -36,7 +36,17 @@ import {
   gv8Track,
   type Point,
 } from './golden-vectors.ts';
-import { bitsMissingFrom, cellKeys, extent, oracleDisc, oracleMasks, revealedCells, shapeKeys, storeMasks, tileIds } from './oracle.ts';
+import {
+  bitsMissingFrom,
+  cellKeys,
+  extent,
+  oracleDisc,
+  oracleMasks,
+  revealedCells,
+  shapeKeys,
+  storeMasks,
+  tileIds,
+} from './oracle.ts';
 
 /** The app's walking radius, and the one every golden vector but GV-2 and GV-3 was computed at. */
 const R = 140;

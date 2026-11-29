@@ -3,10 +3,11 @@
 // clipping have something to disagree with, and so the count the golden vectors state for cells
 // that do NOT exist (GV-13's 450 clipped candidates) can be asserted at all.
 //
-// **How independent it is, exactly** (the honest version of what this header used to claim). `oracleDisc` is not window-free: it uses a deliberately loose column window — 20 % margin
-// plus two cells — and its *row* bound is the same |Δφ| ≤ r/R derivation `reveal.ts` uses. So it
+// **How independent it is, exactly** (the honest version of what this header used to claim).
+// `oracleDisc` is not window-free: it uses a deliberately loose column window — 20 % margin plus
+// two cells — and its *row* bound is the same |Δφ| ≤ r/R derivation `reveal.ts` uses. So it
 // cross-checks the column logic and the clipping, not the row bound; if that derivation were
-// wrong, both would be wrong the same way. It is not wrong — it is exact, and the code-reviewer
+// wrong, both would be wrong the same way. It is not wrong — it is exact, and a review
 // re-derived 450 and cell_y = −9 independently with a provable bound.
 //
 // It is not the oracle for any published number. Where the test plan states a value, that value

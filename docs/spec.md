@@ -3,7 +3,7 @@
 This file is the contract. The code in `src/fog/` follows it, and the golden vectors in
 `tests/fog/golden-vectors.ts` test it. When the code and this file disagree, the code is wrong.
 
-Mask format version: **1**.
+Mask format version: **1**. Page format version: **1** (section 7).
 
 ## 1. The grid
 
@@ -149,3 +149,56 @@ Another engine, or a new version of this one, may replace it only if it passes t
 
 The golden vectors were computed by hand, not taken from this code. A change that edits a golden vector to make the
 code pass is refused.
+
+## 7. The page format
+
+A sync moves the fog in 256 fixed pages, so the set of records says nothing about where a person has been. The code
+is `src/fog/page/page.ts`; its tests are `tests/fog/page/page.test.ts`.
+
+- The page of a tile is `(tile_x mod 16) * 16 + (tile_y mod 16)`, a number from 0 to 255.
+- Page format 1, little-endian. A 5-byte header: the page format (1), the cell zoom (21), the tile zoom (13) and the
+  tile count (uint16). Then one entry per tile, in rising `tile_id` (section 1): `tile_id` (uint32), the tile format
+  (uint8), the payload length (uint16), and the payload.
+- Tile format 1 is the raw mask, 8,192 bytes (section 2). Tile format 2 is run-length: a list of 16-bit tokens, the
+  kind in the top 2 bits and a length from 1 to 16,383 in the low 14. Kind 0 is a run of `00` bytes, kind 1 a run of
+  `FF` bytes, kind 2 a literal whose bytes follow the token; kind 3 is not used. The tokens must give exactly 8,192
+  bytes. A full tile is 2 bytes; one revealed cell is 7.
+- The encoder writes run-length only when it is shorter than raw, and keeps a `00` or `FF` stretch shorter than 4
+  bytes inside a literal. An empty mask is a fogged tile and gets no entry. So equal fog gives equal bytes, whatever
+  the order the tiles were given in.
+- The caller gives two caps with each call, the most bytes and the most tiles of one page. A page over either cap is
+  never encoded (the caller is told its size) and never decoded. The count is 16 bits, so a page of more than 65,535
+  tiles is over the cap whatever cap the caller gives.
+- Decoding never throws on the bytes. A page refused whole: a page format, cell zoom, tile zoom or tile format that this
+  version does not know, a record shorter than the header, or a page over a cap. The caller keeps such a page on the
+  server and does not send over it. A tile refused alone, counted by its reason and never by its address: past the grid
+  (`range`), not on this page (`page`), not after the tile before it (`order`), a payload that does not give exactly
+  8,192 bytes (`length`), or entries that the page's own lengths do not frame (`framing`). The other tiles are read.
+- A new tile format or page format gets a new number. Old bytes never get a new meaning.
+
+## 8. The merge
+
+The merge is OR, both ways: `mergeMask(local, remote)` sets every bit that is set in either and changes neither input.
+It is commutative, associative and idempotent, and an empty mask is its identity. Nothing remote clears a cell. The
+code is `src/fog/page/merge.ts`; its tests are `tests/fog/page/merge.test.ts`.
+
+The store keeps the port `SyncStore`, which extends `FogRead` (section 5):
+
+- `tiles()` and `syncPending()`: every local tile, and the outbox of tiles that may hold bits the server lacks, each
+  with the `rev` of its last change, both by rising `tile_id`;
+- `receivePage(page, tiles, serverFields)`: in one transaction, ORs each tile in, stores the server's fields of the
+  page, lifts a hold, and gives back the tiles that changed. A tile whose received mask covers the local one leaves
+  the outbox; a tile with a local bit the server lacks stays in it;
+- `serverFieldsOf(page)`: the stored fields, or `undefined` for a page never received or held;
+- `holdPage(page)` and `heldPages()`: pages that this version could not read, kept across restarts.
+
+The two calls a sync makes:
+
+- `receiveRecord(store, page, bytes, serverFields, caps)` decodes a record. A page refused whole is held: nothing is
+  written and no fields are stored, so the page stays on the server as it is. Otherwise every readable tile ORs in.
+- `buildSend(store, page, caps)` builds the page from every local tile on it, pending or not, with the pending revs
+  and the stored fields, or gives nothing when none of its tiles is pending or the page is held. `pendingPages(store)`
+  lists the pages to build. A page over a cap is reported, never cut.
+
+The server saves a page only while the fields it was built with are still its current ones. So the content sent holds
+everything the server had, and the server never loses a bit.

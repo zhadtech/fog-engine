@@ -7,7 +7,8 @@
 // against GV-9's three published points**. They are public landmarks and grid constructions —
 // Null Island, Manhattan, Times Square, Oslo, the Sydney Opera House, Hallgrímskirkja, the Royal
 // Observatory at Greenwich, Marina Bay, central London, the antimeridian at the equator and the
-// northern edge of the Mercator grid (anchors A1-A8). None is the author's city,
+// northern edge of the Mercator grid (anchors A1-A8: these places, which no other public file
+// numbers). None is the author's city,
 // none came from a device, a recording or a `location_log`, and nothing here was produced by
 // running `src/fog`: an expected value never comes from the code under test.
 //

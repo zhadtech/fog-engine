@@ -20,8 +20,9 @@ What is known beyond those figures:
 
 - The renderer that drew masks as PNG images is gone, so the 8,192-byte stored mask is the figure that stays. For the
   whole world that is 550 GB. Measured inside a SQLite store, a tile takes 8,847 B.
-- One user of the library already allows a run-length tile in its own transfer format and plans with 1.7 KB a tile.
-  The store on the phone still keeps the raw mask.
+- The page format (spec, section 7; `src/fog/page/page.ts`) already allows a run-length tile, tile format 2, and one
+  user of the library plans its transfers with 1.7 KB a tile. The store on the phone still keeps the raw mask, so the
+  page codec is the place to start: a stored format can reuse its run-length code and its tests.
 - One mask re-encoded with compression measured 3,541 B, so raw is an upper bound.
 
 **A solution must keep:**
